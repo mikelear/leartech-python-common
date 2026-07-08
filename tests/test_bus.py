@@ -1,9 +1,10 @@
 """Round-trip + the cross-language byte-compat guard for the bus."""
+
 from __future__ import annotations
 
 import json
 
-from leartech_common.bus import Bus, Context, Envelope, InMemoryTransport, SYSTEM_TENANT
+from leartech_common.bus import SYSTEM_TENANT, Bus, Context, Envelope, InMemoryTransport
 
 
 def test_envelope_roundtrip_and_autofill() -> None:
@@ -23,8 +24,10 @@ def test_wire_shape_is_the_contract() -> None:
 
 def test_go_shaped_json_decodes() -> None:
     """A hand-written envelope in the Go/wire shape decodes with all fields — anti-drift guard."""
-    raw = ('{"id":"abc","type":"initiative.fired","source":"orchestrator","ts":"2026-07-08T00:00:00+00:00",'
-           '"tenant_id":"system","correlation_id":"c1","payload":{"run_id":"9c612de2a8b1"}}')
+    raw = (
+        '{"id":"abc","type":"initiative.fired","source":"orchestrator","ts":"2026-07-08T00:00:00+00:00",'
+        '"tenant_id":"system","correlation_id":"c1","payload":{"run_id":"9c612de2a8b1"}}'
+    )
     e = Envelope.from_json(raw)
     assert e.type == "initiative.fired" and e.tenant_id == "system" and e.payload["run_id"] == "9c612de2a8b1"
 
@@ -37,7 +40,9 @@ def test_publish_subscribe_and_correlation_chain() -> None:
     e1 = orch.publish(Context(), "initiative.fired", {"run_id": "r"}, topic="leartech.events")
     Bus(t, source="agent").publish(
         Context(tenant_id=e1.tenant_id, correlation_id=e1.correlation_id),
-        "run.completed", {"pr": 137}, topic="leartech.events",
+        "run.completed",
+        {"pr": 137},
+        topic="leartech.events",
     )
     assert len(got) == 2
     assert got[0].correlation_id == got[1].correlation_id
@@ -55,6 +60,7 @@ def test_tenant_filter_scopes() -> None:
 
 def test_parse_sentinel_url() -> None:
     from leartech_common.bus.transport import is_sentinel_url, parse_sentinel_url
+
     url = "redis+sentinel://a.svc:26379,b.svc:26379/mymaster"
     assert is_sentinel_url(url)
     assert not is_sentinel_url("redis://a:6379/0")
