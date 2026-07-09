@@ -17,3 +17,6 @@ bus.subscribe("leartech.events", lambda ctx, env: print(env.type, env.payload))
 
 `tenant_id` defaults to `"system"`; the auth work fills it from the caller's token later
 without changing any call site. Contract: `~/leartech/Hub/status/event-bus-contract.md`.
+
+_2026-07-09_: the event bus now uses a two-tier design — Maestro provides the durable
+lifecycle-event backbone, with Redis retained for low-latency ephemeral fan-out.
