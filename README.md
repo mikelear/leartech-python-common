@@ -17,3 +17,4 @@ bus.subscribe("leartech.events", lambda ctx, env: print(env.type, env.payload))
 
 `tenant_id` defaults to `"system"`; the auth work fills it from the caller's token later
 without changing any call site. Contract: `~/leartech/Hub/status/event-bus-contract.md`.
+<!-- dogfood: example tracking link https://github.com/mikelear/leartech-python-common/pull/999 (placeholder, not a real PR) -->
